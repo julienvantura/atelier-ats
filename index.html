@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atelier ATS</title>
+<script src="lib/pdf.min.js"></script>
+<style>
+:root{--bg:#f4f5f8;--card:#ffffff;--soft:#f7f8fb;--ink:#12151b;--muted:#5d6574;--line:#e3e6ec;--track:#e9ecf1;--accent:#4a5cf0;--accent-ink:#fff;--ok:#1a9c58;--warn:#c98100;--bad:#d64545;--ok-bg:#e3f6ea;--ok-fg:#14633a;--bad-bg:#fde8e8;--bad-fg:#9b1c1c;--note-bg:#fff6e0;--note-fg:#7a5200;--pdf-bg:#e6e9ef;--term-bg:#0f1218;--term-fg:#c9f2d3;--shadow:0 1px 2px rgba(16,24,40,.05),0 4px 16px rgba(16,24,40,.06)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d0f14;--card:#151922;--soft:#1b202b;--ink:#e8ebf2;--muted:#98a1b3;--line:#262c39;--track:#252b37;--accent:#7b8bff;--accent-ink:#0d0f14;--ok:#3ccf82;--warn:#f0b429;--bad:#ff6b6b;--ok-bg:#12321f;--ok-fg:#8be3b0;--bad-bg:#3a1618;--bad-fg:#ffaaa8;--note-bg:#2a2210;--note-fg:#f3d38a;--pdf-bg:#0a0c10;--term-bg:#07090c;--term-fg:#9ff0b8;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35)}}
+:root[data-theme="dark"]{--bg:#0d0f14;--card:#151922;--soft:#1b202b;--ink:#e8ebf2;--muted:#98a1b3;--line:#262c39;--track:#252b37;--accent:#7b8bff;--accent-ink:#0d0f14;--ok:#3ccf82;--warn:#f0b429;--bad:#ff6b6b;--ok-bg:#12321f;--ok-fg:#8be3b0;--bad-bg:#3a1618;--bad-fg:#ffaaa8;--note-bg:#2a2210;--note-fg:#f3d38a;--pdf-bg:#0a0c10;--term-bg:#07090c;--term-fg:#9ff0b8;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;transition:background .25s,color .25s}
+header{background:color-mix(in srgb,var(--card) 85%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.bar{max-width:1240px;margin:0 auto;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:800;margin-right:auto;font-size:17px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.brand::before{content:"";width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,var(--accent),#b06cff)}
+.steps{display:flex;gap:4px;flex-wrap:wrap;background:var(--soft);padding:4px;border-radius:10px;border:1px solid var(--line)}
+.steps button{background:transparent;color:var(--muted);padding:6px 12px;font-size:13px}
+.steps button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+#theme{background:var(--soft);color:var(--ink);border:1px solid var(--line);padding:7px 10px;font-size:15px;line-height:1}
+.disclaimer{background:var(--note-bg);color:var(--note-fg);font-size:12px;text-align:center;padding:5px 16px}
+main{max-width:1240px;margin:0 auto;padding:32px 16px 100px}
+h1{font-size:30px;margin:0 0 6px;letter-spacing:-.02em}h2{font-size:18px;margin:0 0 10px}
+.sub{color:var(--muted);margin:0 0 22px;max-width:70ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+textarea{width:100%;min-height:300px;border:1px solid var(--line);border-radius:10px;padding:12px;font:13px/1.5 ui-monospace,Menlo,monospace;resize:vertical;background:var(--soft);color:var(--ink)}
+textarea:focus,input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+button{border:0;border-radius:9px;padding:10px 16px;font-weight:600;cursor:pointer;background:var(--accent);color:var(--accent-ink);font-size:14px;transition:transform .1s,filter .15s}
+button:hover{filter:brightness(1.08)}button:active{transform:scale(.98)}
+button.ghost{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.35;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hint{color:var(--muted);font-size:13px}
+.step{display:none}.step.on{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.drop{display:block;border:2px dashed var(--line);border-radius:14px;padding:40px;text-align:center;background:var(--soft);cursor:pointer;transition:border-color .2s,background .2s}
+.drop:hover,.drop.over{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--soft))}
+.cvlist{display:grid;gap:8px;margin-top:12px}
+.cvitem{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--soft)}
+.cvitem input{flex:1;border:1px solid var(--line);border-radius:7px;padding:7px 9px;font:inherit;background:var(--card);color:var(--ink)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{background:var(--soft);color:var(--ink);border:1px solid var(--line)}.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.three{display:grid;grid-template-columns:1fr 1fr 1.05fr;gap:16px}
+@media(max-width:1000px){.three{grid-template-columns:1fr}}
+.pdfview{background:var(--pdf-bg);border-radius:12px;padding:10px;max-height:660px;overflow:auto;text-align:center;border:1px solid var(--line)}
+.pdfview canvas{max-width:100%;box-shadow:0 2px 10px rgba(0,0,0,.25);background:#fff;margin-bottom:8px;border-radius:2px}
+.atsview{background:var(--term-bg);color:var(--term-fg);font:12px/1.55 ui-monospace,Menlo,monospace;border-radius:12px;padding:14px;max-height:660px;overflow:auto;white-space:pre-wrap;word-break:break-word;border:1px solid var(--line)}
+.atsview .empty{color:var(--bad)}
+.colhead{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin-bottom:8px}
+.alert{border-left:3px solid var(--line);padding:7px 11px;margin:6px 0;background:var(--soft);border-radius:0 8px 8px 0;font-size:14px}
+.alert.bad{border-color:var(--bad)}.alert.warn{border-color:var(--warn)}.alert.ok{border-color:var(--ok)}
+.gauge{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;margin-bottom:8px}
+.gauge span{font-size:34px;font-weight:800;background:var(--card);width:96px;height:96px;border-radius:50%;display:grid;place-items:center}
+.parts{display:grid;gap:7px;margin:10px 0 12px}
+.part{display:grid;grid-template-columns:1fr 70px 46px;gap:8px;align-items:center;font-size:13px}
+.track{height:7px;background:var(--track);border-radius:4px;overflow:hidden}.fill{height:100%;border-radius:4px}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;margin:2px;background:var(--soft);border:1px solid var(--line)}
+.tag.syn{background:color-mix(in srgb,var(--warn) 22%,transparent);color:var(--ink);border-color:transparent}
+.atsview mark.syn.lit{background:var(--warn);color:#2a1a00}
+.dual{margin:8px 0 2px;padding:8px 10px;border-radius:10px;background:var(--soft);border:1px solid var(--line);font-size:14px}
+.rankmode{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.rankmode button{background:var(--soft);color:var(--ink);border:1px solid var(--line)}.rankmode button.on{background:var(--ink);color:var(--bg)}
+.tag.miss{background:var(--bad-bg);color:var(--bad-fg);border-color:transparent}.tag.hit{background:var(--ok-bg);color:var(--ok-fg);border-color:transparent}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+select{border:1px solid var(--line);border-radius:7px;padding:7px;font:inherit;max-width:220px;background:var(--soft);color:var(--ink)}
+.big{font-size:24px;font-weight:800}
+.reveal{font-size:13px;padding:6px 12px}
+.producer{font-weight:700;animation:fade .4s ease}
+.producer.canva{color:#a46bff}
+.gap{font-size:24px;font-weight:800;color:var(--ok)}
+footer{position:fixed;bottom:0;left:0;right:0;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+footer .bar{justify-content:space-between}
+.concl{font-size:20px;line-height:1.6}
+.concl li{margin:12px 0}
+[contenteditable]{outline:none;border-radius:6px}
+/* Animation de lecture */
+.animbar{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.phase{font-size:13px;color:var(--muted);margin-left:4px}
+.phase b{color:var(--ink)}
+.atsview .ln{opacity:0;transition:opacity .15s}
+.atsview .ln.on{opacity:1}
+.atsview .scan{position:sticky;top:0;height:2px;background:var(--accent);box-shadow:0 0 12px var(--accent);margin:-14px -14px 12px}
+.atsview mark{background:transparent;color:inherit;border-radius:3px;transition:background .25s,color .25s}
+.atsview mark.lit{background:var(--ok);color:#06210f}
+.hide{opacity:0;transform:translateY(4px);transition:opacity .3s,transform .3s}
+.show{opacity:1;transform:none}
+.checks{list-style:none;margin:10px 0;padding:0;font-size:14px}
+.checks li{padding:3px 0;display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line)}
+.checks li .r{font-weight:700}.checks li .r.y{color:var(--ok)}.checks li .r.n{color:var(--bad)}
+.stamp{display:inline-block;border:3px solid currentColor;border-radius:8px;padding:2px 12px;font-size:22px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;transform:rotate(-6deg) scale(2.2);opacity:0;transition:transform .35s cubic-bezier(.2,1.6,.4,1),opacity .2s}
+.stamp.on{transform:rotate(-6deg) scale(1);opacity:1}
+/* Zones non lues */
+.pagewrap{position:relative;display:inline-block;max-width:100%;margin-bottom:8px}
+.pagewrap canvas{display:block;margin:0}
+.pagewrap canvas.ov{position:absolute;inset:0;width:100%;height:100%;box-shadow:none;background:transparent;pointer-events:none;opacity:0;transition:opacity .5s}
+.pdfview.showov canvas.ov{opacity:1}
+.legend{font-size:12px;color:var(--muted);margin-top:6px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+/* Classement */
+.rank{display:grid;gap:10px}
+.rk{display:grid;grid-template-columns:48px 1fr 70px 110px;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--soft);opacity:0;transform:translateX(-12px);transition:opacity .4s,transform .4s}
+.rk.on{opacity:1;transform:none}
+.rk .pos{font-size:22px;font-weight:900;color:var(--muted)}
+.rk .nm{font-weight:700}
+.rk .track{height:10px}
+.cut{display:flex;align-items:center;gap:10px;color:var(--bad);font-size:13px;font-weight:700;margin:4px 0}
+.cut::before,.cut::after{content:"";flex:1;border-top:2px dashed var(--bad)}
+/* Mode présentation */
+body.present{zoom:1.22}
+body.present main{max-width:1500px}
+body.present .sub{font-size:17px}
+#present{background:var(--soft);color:var(--ink);border:1px solid var(--line);padding:7px 10px;font-size:15px;line-height:1}
+[contenteditable]:focus{background:var(--soft)}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <span class="brand">Atelier ATS</span>
+    <nav class="steps" id="steps"></nav>
+    <button id="present" title="Mode présentation (plein écran)" aria-label="Mode présentation">⛶</button>
+    <button id="theme" title="Mode clair / sombre" aria-label="Changer de thème">◐</button>
+  </div>
+</header>
+
+<main>
+  <!-- 1. OFFRE -->
+  <section class="step" data-title="1. L'offre">
+    <h1>L'offre d'emploi</h1>
+    <p class="sub">Un ATS ne note pas un CV « dans l'absolu » : il le compare à une offre. Collez le texte de l'annonce.</p>
+    <div class="card">
+      <div class="row" style="margin-bottom:12px"><button id="loadPreset">Charger l'offre de l'atelier : Vendeur(se) en charcuterie</button><span class="hint">Mots-clés et synonymes préparés à l'avance, fonctionne sans internet.</span></div>
+      <label class="drop" id="jobDrop" style="padding:18px;margin-bottom:12px">
+        <input type="file" id="jobFile" accept=".pdf,.txt" hidden>
+        <b>Glissez l'offre en PDF ici</b> ou cliquez pour choisir <span class="hint" id="jobInfo"></span>
+      </label>
+      <textarea id="job" placeholder="…ou collez le texte de l'offre ici"></textarea>
+      <p class="hint" id="kwPreview"></p></div>
+  </section>
+
+  <!-- 2. CV -->
+  <section class="step" data-title="2. Les CV">
+    <h1>Les CV reçus</h1>
+    <p class="sub">Déposez tous les CV en PDF, dans le désordre. L'outil ne sait pas comment ils ont été fabriqués, comme un vrai ATS.</p>
+    <div class="card">
+      <label class="drop" id="drop">
+        <input type="file" id="files" accept=".pdf" multiple hidden>
+        <b>Glissez les PDF ici</b> ou cliquez pour choisir
+      </label>
+      <div class="cvlist" id="cvlist"></div>
+    </div>
+  </section>
+
+  <!-- 3. ANALYSE -->
+  <section class="step" data-key="analysis" data-title="3. Ce que voit l'ATS">
+    <h1>Ce que voit l'ATS</h1>
+    <p class="sub">À gauche, ce que voit le recruteur. Au centre, ce que le logiciel lit vraiment. À droite, sa conclusion.</p>
+    <div class="tabs" id="cvtabs"></div>
+    <div id="analysis"></div>
+  </section>
+
+  <!-- 4. CLASSEMENT -->
+  <section class="step" data-key="rank" data-title="4. Classement">
+    <h1>Le classement de l'ATS</h1>
+    <p class="sub">Voici l'ordre dans lequel le logiciel présenterait ces candidats au recruteur. Sous la ligne rouge, beaucoup de recruteurs ne regardent jamais.</p>
+    <div class="card"><div class="rankmode"><button class="on" data-mode="basic">ATS basique (mot exact)</button><button data-mode="tuned">ATS bien réglé (synonymes)</button></div><div class="rank" id="rank"></div>
+      <div class="row" style="margin-top:14px"><button class="ghost" id="replayRank">↻ Rejouer</button>
+      <span class="hint">Seuil d'élimination : <input type="range" id="cutoff" min="30" max="90" value="60" style="vertical-align:middle"> <b id="cutv">60</b></span></div>
+    </div>
+  </section>
+
+  <!-- 5. COMPARAISON -->
+  <section class="step" data-key="reveal" data-title="5. Révélation">
+    <h1>La révélation</h1>
+    <p class="sub">Associez chaque CV à sa deuxième version (même candidat, même contenu), puis révélez avec quoi chaque fichier a été créé.</p>
+    <div class="card">
+      <table><thead><tr><th>CV</th><th>Score</th><th>Créé avec</th><th>Même candidat que…</th><th>Écart</th></tr></thead>
+      <tbody id="cmp"></tbody></table>
+      <div class="row" style="margin-top:12px"><button id="revealAll">Tout révéler</button></div>
+    </div>
+  </section>
+
+  <!-- 5. CONCLUSION -->
+  <section class="step" data-title="6. À retenir">
+    <h1 contenteditable>À retenir</h1>
+    <div class="card concl" contenteditable>
+      <ul>
+        <li>Un CV peut être écarté <b>pour sa mise en page</b>, pas pour le profil du candidat.</li>
+        <li>Le score ATS dépend de ce que le logiciel <b>arrive à lire</b> : texte en image, colonnes et icônes le trompent.</li>
+        <li><b>Ce n'est pas Canva le problème, c'est la mise en page</b> : colonnes, pictos, coordonnées dans des éléments graphiques. Le même outil peut produire un CV lisible ou illisible.</li>
+        <li>Un mot écrit autrement (« HACCP » au lieu de « hygiène ») peut faire perdre des points : <b>reprenez le vocabulaire de l'offre</b>.</li>
+        <li>Candidats : gardez votre CV graphique pour l'œil humain, mais <b>joignez toujours une version ATS</b> (une colonne, titres simples, coordonnées en texte en haut).</li>
+        <li>Recruteurs : le réglage du logiciel change le classement. Activez les synonymes, ne fixez pas de seuil d'élimination automatique, et <b>relisez les CV rejetés</b>.</li>
+      </ul>
+      <p class="hint">Texte modifiable : cliquez dessus pour l'adapter.</p>
+    </div>
+  </section>
+</main>
+
+<footer><div class="bar">
+  <button class="ghost" id="prev">← Précédent</button>
+  <span class="hint" id="stepInfo"></span>
+  <button id="next">Suivant →</button>
+</div></footer>
+
+<script>
+const $ = id => document.getElementById(id);
+pdfjsLib.GlobalWorkerOptions.workerSrc = "lib/pdf.worker.min.js";
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const norm = s => s.replace(/[’‘`´]/g, "'").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+// ================= Navigation =================
+const steps = [...document.querySelectorAll(".step")];
+let cur = 0;
+steps.forEach((s, i) => { const b = document.createElement("button"); b.textContent = s.dataset.title; b.onclick = () => go(i); $("steps").appendChild(b); });
+function go(i) {
+  if (i >= 2 && !$("job").value.trim()) { alert("Il faut d'abord une offre : sans offre, un ATS ne peut rien comparer."); i = 0; }
+  else if (i >= 2 && !cvs.length) { alert("Déposez au moins un CV."); i = 1; }
+  cur = Math.max(0, Math.min(steps.length - 1, i));
+  steps.forEach((s, k) => s.classList.toggle("on", k === cur));
+  [...$("steps").children].forEach((b, k) => b.classList.toggle("on", k === cur));
+  $("prev").disabled = cur === 0; $("next").disabled = cur === steps.length - 1;
+  $("stepInfo").textContent = `Étape ${cur + 1} / ${steps.length}`;
+  const key = steps[cur].dataset.key;
+  if (key !== "analysis") stopAnim();
+  if (key === "analysis") { analyseAll(); renderTabs(); }
+  if (key === "rank") { analyseAll(); renderRank(); }
+  if (key === "reveal") { analyseAll(); renderCmp(); }
+  scrollTo(0, 0);
+}
+$("prev").onclick = () => go(cur - 1); $("next").onclick = () => go(cur + 1);
+document.addEventListener("keydown", e => { if (e.target.closest("textarea,input,[contenteditable]")) return; if (e.key === "ArrowRight") go(cur + 1); if (e.key === "ArrowLeft") go(cur - 1); });
+
+// ================= Offre / mots-clés =================
+const STOP = new Set(("le la les un une des de du et ou en au aux a pour par sur dans avec sans vous nous notre votre vos nos ce cette ces son sa ses leur leurs lui eux est sont etre avoir qui que quoi dont il elle ils on se ne pas plus moins tres bien tout tous toute toutes faire afin ainsi comme mais donc car si chez lors dont dans selon peux pouvez pourrez etes serez sera seront avez aurez votre vos cela ceci alors enfin aussi entre leur depuis ensuite puis "
+ + "poste postes profil mission missions entreprise equipe equipes recherche recherchons recrute recrutons rejoindre rejoignez candidat candidats candidature candidatures cdi cdd interim stage alternance temps plein complet partiel ans annee annees mois jours jour semaine experience experiences minimum souhaite souhaitee exige exigee requis requise "
+ + "offre offres date dates publication premiere reference intitule type contrat duree informations generales generale description localisation lieu calendrier prise souhaitee possible remuneration brute salaire avantages avantage prime primes titres restaurant mutuelle rtt teletravail "
+ + "site www http https com org net fr aspx html imprimer page savoir consultez decouvrez regarder video cliquez postulez postuler hesitez "
+ + "competence competences sens travers savez savoir sachez diplome diplomes rdv privilegie privilegiee aucune aucun etc nombreux nombreuses variees varies possibilite "
+ + "the and of to in for with on as an be is are you we our your will").split(" "));
+// Nettoie le texte d'une offre : en-têtes/pieds de page répétés, URL, dates, numéros de page
+function cleanJob(job) {
+  const lines = job.split("\n").map(l => l.trim()).filter(Boolean), seen = {};
+  lines.forEach(l => seen[l] = (seen[l] || 0) + 1);
+  const kept = [], done = new Set();
+  for (const l of lines) {
+    if (seen[l] > 1) { if (done.has(l)) continue; done.add(l); }
+    if (/^\d{1,2}\/\d{1,2}\/\d{2,4}\s+\d{1,2}:\d{2}/.test(l)) continue;      // ligne d'impression navigateur
+    kept.push(l);
+  }
+  return kept.join("\n").replace(/https?:\/\/\S+|www\.\S+|\S+\.(aspx|html?|php)\S*/gi, " ")
+    .replace(/\b\d{1,2}\/\d{1,2}\/\d{2,4}\b|\b\d+\/\d+\b/g, " ");
+}
+// Noms propres répétés (employeur, ville) : mots en majuscule en milieu de phrase, au moins 3 fois
+function properNouns(txt) {
+  const m = txt.match(/(?<![.!?\n]\s)(?<=\s)[A-ZÉ][a-zéèêàç]+(?:[ -][A-ZÉ][a-zéèêàç]+)*/g) || [], f = {};
+  m.forEach(w => f[w] = (f[w] || 0) + 1);
+  return new Set(Object.entries(f).filter(([, n]) => n >= 3).flatMap(([w]) => [norm(w), ...norm(w).split(/[ -]/)]));
+}
+function keywords(job) {
+  const txt = cleanJob(job), proper = properNouns(txt);
+  const bad = w => STOP.has(w) || proper.has(w) || /^\d/.test(w) || (w.length < 3 && !/^(c\+\+|c#|r|ia|ai|ux|ui|rh|bi|rse|sql)$/.test(w));
+  const freq = {};
+  // les rubriques « compétences / profil / missions » comptent double
+  let boost = 1;
+  for (const line of txt.split("\n")) {
+    const n = norm(line);
+    if (line.length < 45) { if (/(competences|profil|savoir|qualites|vos missions|votre mission|missions|requis|attendu)/.test(n)) boost = 2; else if (/(remuneration|avantages|environnement|localisation|calendrier|qui sommes|a propos)/.test(n)) boost = 0.5; }
+    const words = (n.match(/[a-z0-9+#][a-z0-9+#\-]*/g) || []).map(w => w.replace(/-+$/, ""));
+    words.forEach(w => { if (!bad(w)) freq[w] = (freq[w] || 0) + boost; });
+    for (let i = 0; i < words.length - 1; i++) { const a = words[i], b = words[i + 1]; if (bad(a) || bad(b) || a.length < 3 || b.length < 3) continue; const k = a + " " + b; freq[k] = (freq[k] || 0) + boost; }
+  }
+  return Object.entries(freq).filter(([w, n]) => !w.includes(" ") || n >= 2).sort((x, y) => y[1] - x[1]).slice(0, 20).map(([w]) => w);
+}
+// Liste modifiable par l'animateur
+let kwList = [], synMap = {}, labelMap = {};
+const label = k => labelMap[k] || k;
+
+// ================= Offre préparée de l'atelier =================
+const PRESET_TEXT = `Vendeur(se) en Charcuterie H/F – Saint-Joseph (974)
+Dans le cadre du développement de notre activité, nous recherchons un(e) vendeur(se) en charcuterie pour rejoindre notre équipe située à Saint-Joseph, à La Réunion (97480).
+
+Vos missions
+- Accueillir et conseiller les clients.
+- Assurer la vente et l'encaissement des produits.
+- Préparer certains produits de charcuterie.
+- Mettre en rayon et assurer la bonne présentation des vitrines.
+- Veiller au réassort des produits.
+- Informer les clients sur les produits et répondre à leurs demandes.
+- Appliquer les règles d'hygiène et de sécurité alimentaire.
+- Participer à l'entretien et au nettoyage de l'espace de vente.
+
+Profil recherché
+- Vous avez le sens du service et appréciez le contact avec la clientèle.
+- Vous êtes dynamique, rigoureux(se) et organisé(e).
+- Vous appréciez le travail en équipe.
+- Vous êtes polyvalent(e) et savez gérer les priorités.
+Une expérience d'au moins un an en charcuterie, en boucherie, en grande distribution ou dans la vente alimentaire est souhaitée.
+
+Compétences recherchées
+- Contrôler l'état de conservation des produits périssables (souhaité).
+- Entretenir et nettoyer un espace de vente (souhaité).
+- Retirer les produits non conformes (souhaité).
+- Respecter les règles d'hygiène et de sécurité alimentaire.
+
+Qualités professionnelles
+- Avoir l'esprit d'équipe.
+- Être organisé(e) et rigoureux(se).
+- Faire preuve de dynamisme et de polyvalence.
+- Avoir le sens des responsabilités.
+- Être capable de gérer les priorités.
+
+Lieu de travail : Saint-Joseph (97480) – La Réunion`;
+// [libellé affiché, terme exact cherché par l'ATS basique, synonymes acceptés par l'ATS bien réglé]
+const PRESET_KW = [
+  ["Vente", "vente", ["vendre", "vendeur", "vendeuse", "commerce"]],
+  ["Charcuterie", "charcuterie", ["boucherie", "traiteur", "rayon coupe", "produits frais"]],
+  ["Encaissement", "encaissement", ["caisse", "caissier", "caissiere", "encaisser"]],
+  ["Accueil client", "accueil", ["accueillir", "relation client", "service client"]],
+  ["Conseil client", "conseil", ["conseiller", "renseign", "orienter", "orientation"]],
+  ["Mise en rayon", "mise en rayon", ["reassort", "reapprovisionnement", "approvisionnement"]],
+  ["Vitrine", "vitrine", ["presentation des produits", "mise en valeur", "merchandising"]],
+  ["Hygiène", "hygiene", ["haccp", "normes d'hygiene", "chaine du froid"]],
+  ["Sécurité alimentaire", "securite alimentaire", ["haccp", "chaine du froid"]],
+  ["Conservation des produits", "conservation", ["peremption", "dlc", "perissable", "controle qualite", "controle de la qualite", "verification de la qualite"]],
+  ["Produits non conformes", "non conformes", ["non-conformes", "retrait"]],
+  ["Nettoyage", "nettoyage", ["entretien", "proprete"]],
+  ["Préparation des produits", "preparation", ["decoupe", "tranchage"]],
+  ["Vente alimentaire", "alimentaire", ["grande distribution", "gms", "supermarche", "hypermarche"]],
+  ["Sens du service", "sens du service", ["satisfaction client", "fidelisation", "service client"]],
+  ["Travail en équipe", "travail en equipe", ["esprit d'equipe", "equipe"]],
+  ["Dynamique", "dynamique", ["dynamisme", "motive"]],
+  ["Rigoureux", "rigoureux", ["rigoureuse", "rigueur", "serieux", "serieuse"]],
+  ["Organisé", "organise", ["organisation"]],
+  ["Polyvalent", "polyvalent", ["polyvalence"]],
+  ["Gérer les priorités", "priorites", ["sous pression", "gestion des priorites"]],
+  ["Sens des responsabilités", "responsabilites", ["responsable", "autonomie", "autonome"]]
+];
+function loadPreset() {
+  $("job").value = PRESET_TEXT;
+  kwList = PRESET_KW.map(e => e[1]);
+  synMap = Object.fromEntries(PRESET_KW.map(e => [e[1], e[2]]));
+  labelMap = Object.fromEntries(PRESET_KW.map(e => [e[1], e[0]]));
+  $("jobInfo").textContent = "";
+  analysed = false; renderKw();
+}
+function renderKw() {
+  $("kwPreview").innerHTML = (kwList.length ? "Mots-clés que l'ATS va chercher (cliquez ✕ pour retirer) : " : "") +
+    kwList.map((w, i) => `<span class="tag" title="${synMap[w] ? "Synonymes : " + esc(synMap[w].join(", ")) : "Pas de synonyme"}">${esc(label(w))}${synMap[w] ? " <span style=\"opacity:.55\">+" + synMap[w].length + "</span>" : ""} <a href="#" data-k="${i}" style="color:inherit;text-decoration:none">✕</a></span>`).join("") +
+    (($("job").value.trim()) ? ` <input id="kwAdd" placeholder="+ ajouter un mot-clé" style="border:1px solid var(--line);border-radius:999px;padding:3px 10px;font:inherit;font-size:12px;background:var(--soft);color:var(--ink)">` : "");
+  $("kwPreview").querySelectorAll("[data-k]").forEach(a => a.onclick = e => { e.preventDefault(); kwList.splice(+a.dataset.k, 1); analysed = false; renderKw(); });
+  const add = $("kwAdd"); if (add) add.onkeydown = e => { if (e.key === "Enter" && add.value.trim()) { kwList.push(norm(add.value.trim())); analysed = false; renderKw(); $("kwAdd").focus(); } };
+}
+$("job").addEventListener("input", () => { kwList = keywords($("job").value); synMap = {}; labelMap = {}; analysed = false; renderKw(); });
+$("loadPreset").onclick = loadPreset;
+
+// ================= Offre en PDF =================
+async function loadJob(f) {
+  if (!f) return;
+  $("jobInfo").textContent = "— lecture…";
+  try {
+    let txt;
+    if (/\.pdf$/i.test(f.name)) { const tmp = {}; await readPdf(tmp, await f.arrayBuffer()); txt = tmp.text; }
+    else txt = await f.text();
+    if (!txt.trim()) { $("jobInfo").textContent = "— aucun texte lisible dans ce PDF (offre scannée ?) : collez le texte à la main."; return; }
+    $("job").value = txt; $("job").dispatchEvent(new Event("input"));
+    $("jobInfo").textContent = "— " + f.name + " chargée";
+  } catch { $("jobInfo").textContent = "— fichier illisible"; }
+}
+const jd = $("jobDrop");
+["dragover","dragenter"].forEach(ev => jd.addEventListener(ev, e => { e.preventDefault(); jd.classList.add("over"); }));
+["dragleave","drop"].forEach(ev => jd.addEventListener(ev, e => { e.preventDefault(); jd.classList.remove("over"); }));
+jd.addEventListener("drop", e => loadJob(e.dataTransfer.files[0]));
+$("jobFile").addEventListener("change", e => { loadJob(e.target.files[0]); e.target.value = ""; });
+
+// ================= Import des CV =================
+const cvs = []; // {id,name,file,data,pages,text,lines,meta,score,pair,revealed}
+let nextId = 1;
+const drop = $("drop");
+["dragover","dragenter"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => addFiles(e.dataTransfer.files));
+$("files").addEventListener("change", e => { addFiles(e.target.files); e.target.value = ""; });
+
+async function addFiles(list) {
+  for (const f of list) {
+    if (!/\.pdf$/i.test(f.name)) continue;
+    const cv = {id: nextId++, name: "CV " + (cvs.length + 1), file: f.name, status: "Lecture…"};
+    cvs.push(cv); renderList();
+    try { await readPdf(cv, await f.arrayBuffer()); cv.status = ""; }
+    catch (err) { cv.status = "Fichier illisible"; cv.text = ""; cv.lines = []; cv.pages = 0; cv.meta = {}; }
+    analysed = false; renderList();
+  }
+}
+async function readPdf(cv, buf) {
+  cv.data = new Uint8Array(buf);
+  const pdf = await pdfjsLib.getDocument({data: cv.data.slice(), standardFontDataUrl: "lib/standard_fonts/"}).promise;
+  cv.pages = pdf.numPages;
+  const md = await pdf.getMetadata().catch(() => ({}));
+  const info = md.info || {}, xmp = md.metadata ? JSON.stringify(md.metadata.getAll ? md.metadata.getAll() : {}) : "";
+  cv.meta = {producer: info.Producer || "", creator: info.Creator || "", xmp};
+  // Extraction du texte dans l'ordre de lecture du fichier (ce que fait un parseur simple)
+  const lines = [];
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const tc = await (await pdf.getPage(p)).getTextContent();
+    let line = "", lastY = null;
+    for (const it of tc.items) {
+      if (!("str" in it)) continue;
+      const y = Math.round(it.transform[5]);
+      if (lastY !== null && Math.abs(y - lastY) > 3) { lines.push(line); line = ""; }
+      else if (line && it.str && !/\s$/.test(line) && !/^\s/.test(it.str)) line += " ";
+      line += it.str; lastY = y;
+      if (it.hasEOL) { lines.push(line); line = ""; lastY = null; }
+    }
+    if (line) lines.push(line);
+  }
+  cv.lines = lines.map(l => l.replace(/\s+/g, " ").trim()).filter(Boolean);
+  cv.text = cv.lines.join("\n");
+}
+function renderList() {
+  $("cvlist").innerHTML = cvs.map(c => `<div class="cvitem">
+    <input value="${esc(c.name)}" data-id="${c.id}" aria-label="Nom affiché">
+    <span class="hint">${c.status || (c.pages + " page(s)")}</span>
+    <button class="ghost" data-del="${c.id}" title="Retirer">✕</button></div>`).join("") ||
+    `<p class="hint">Aucun CV pour l'instant. Conseil : donnez des noms neutres (« CV 1 », « Marie A », « Marie B ») pour ne rien dévoiler.</p>`;
+  $("cvlist").querySelectorAll("input").forEach(i => i.oninput = () => { cvs.find(c => c.id == i.dataset.id).name = i.value; });
+  $("cvlist").querySelectorAll("[data-del]").forEach(b => b.onclick = () => { cvs.splice(cvs.findIndex(c => c.id == b.dataset.del), 1); renderList(); });
+}
+renderList();
+
+// ================= Analyse =================
+const SECTIONS = {
+  "Expérience": /(experiences?|parcours|emplois?|work experience)/,
+  "Formation": /(formations?|education|diplomes?|etudes|cursus)/,
+  "Compétences": /(competences|skills|savoir-faire|outils|technologies|logiciels)/,
+  "Langues": /(langues|languages)/,
+  "Profil": /(profil|resume|summary|a propos|objectif|presentation)/
+};
+const VERBS = ["pilote","gere","developpe","concu","cree","mis en place","optimise","lance","dirige","encadre","negocie","augmente","reduit","ameliore","organise","realise","coordonne","analyse","deploye","automatise","forme","supervise","construit","livre","recrute","accompagne","conseille","vendu","led","managed","built","developed","increased","reduced"];
+
+function analyse(cv, job) {
+  const text = cv.text || "", c = norm(text).replace(/\s+/g, " "), lines = cv.lines || [], alerts = [], parts = {};
+  const words = (text.match(/\S+/g) || []).length;
+  const perPage = cv.pages ? words / cv.pages : 0;
+
+  // Lisibilité brute : texte présent ?
+  if (!words) alerts.push(["bad", "<b>Aucun texte lisible.</b> Le CV est probablement une image : pour l'ATS, ce fichier est vide."]);
+  else if (perPage < 60) alerts.push(["bad", `<b>Très peu de texte lisible</b> (${words} mots). Une partie du CV est sans doute en image ou en forme graphique.`]);
+
+  // 1. Mots-clés (40)
+  const kws = kwList, hit = kws.filter(k => c.includes(k)), syn = [], miss = [];
+  kws.filter(k => !c.includes(k)).forEach(k => { const via = (synMap[k] || []).find(s => c.includes(norm(s))); via ? syn.push([k, via]) : miss.push(k); });
+  const kr = kws.length ? hit.length / kws.length : 0;
+  const krTuned = kws.length ? (hit.length + syn.length) / kws.length : 0;
+  parts["Mots-clés de l'offre"] = [Math.round(kr * 40), 40];
+  const kwTunedPts = Math.round(krTuned * 40);
+
+  // 2. Sections (20)
+  const missSec = Object.entries(SECTIONS).filter(([, re]) => !lines.some(l => l.length < 45 && re.test(norm(l)))).map(([n]) => n);
+  parts["Sections reconnues"] = [(5 - missSec.length) * 4, 20];
+  if (words && missSec.length) alerts.push([missSec.length > 2 ? "bad" : "warn", `Rubriques non reconnues : <b>${missSec.join(", ")}</b>.`]);
+
+  // 3. Coordonnées (10)
+  let ct = 0; const ctMiss = [];
+  if (/[\w.+-]+@[\w-]+\.[a-z.]{2,}/i.test(text)) ct += 4; else ctMiss.push("e-mail");
+  if (/(\+33\s?|0)[1-9]([\s.-]?\d{2}){4}|\+\d[\d\s.-]{8,}/.test(text)) ct += 4; else ctMiss.push("téléphone");
+  if (/linkedin|\b\d{5}\b|paris|lyon|marseille|lille|bordeaux|toulouse|nantes|strasbourg|rennes|nice|montpellier/i.test(text)) ct += 2; else ctMiss.push("ville / LinkedIn");
+  parts["Coordonnées"] = [ct, 10];
+  if (words && ctMiss.length) alerts.push(["bad", `Coordonnées introuvables : <b>${ctMiss.join(", ")}</b>. Le recruteur ne pourra pas vous joindre depuis l'ATS.`]);
+
+  // 4. Structure lisible (15)
+  let fmt = 15; const fi = [];
+  const frag = lines.filter(l => l.split(" ").length <= 2).length;
+  if (lines.length > 8 && frag / lines.length > .35) { fmt -= 6; fi.push("beaucoup de mots isolés : colonnes ou blocs graphiques lus dans le désordre"); }
+  const weird = (text.match(/[-☀-➿�]|[\u{1F300}-\u{1FAFF}]/gu) || []).length;
+  if (weird > 2) { fmt -= 3; fi.push(`${weird} pictogrammes ou caractères inconnus`); }
+  if (!/\b(19|20)\d{2}\b/.test(text)) { fmt -= 4; fi.push("aucune date lisible : impossible de calculer l'expérience"); }
+  if (words && words < 150) { fmt -= 2; fi.push("contenu trop court pour être analysé"); }
+  if (!words) fmt = 0;
+  parts["Structure lisible"] = [Math.max(0, fmt), 15];
+  if (fi.length) alerts.push([fi.length > 1 ? "bad" : "warn", "Lecture perturbée : " + fi.join(" ; ") + "."]);
+
+  // 5. Impact (15)
+  const verbs = VERBS.filter(v => c.includes(v)).length;
+  const nums = (text.match(/\d+\s?(%|k€|m€|€|clients|personnes|projets|collaborateurs)/gi) || []).length;
+  parts["Verbes d'action et chiffres"] = [Math.round(Math.min(8, verbs * 1.5) + Math.min(7, nums * 2)), 15];
+
+  const checks = [
+    ["Texte lisible", words >= 60],
+    ["E-mail", !ctMiss.includes("e-mail")],
+    ["Téléphone", !ctMiss.includes("téléphone")],
+    ["Ville / LinkedIn", !ctMiss.includes("ville / LinkedIn")],
+    ...Object.keys(SECTIONS).map(n => ["Rubrique « " + n + " »", !missSec.includes(n)]),
+    ["Dates d'expérience", /\b(19|20)\d{2}\b/.test(text)]
+  ];
+  if (!alerts.length) alerts.push(["ok", "Texte lisible, rubriques et coordonnées détectées."]);
+  const total = Object.values(parts).reduce((s, [p]) => s + p, 0);
+  const tuned = total - parts["Mots-clés de l'offre"][0] + kwTunedPts;
+  return {total, tuned, parts, alerts, hit, syn, miss, words, checks};
+}
+let analysed = false;
+function analyseAll() { if (analysed) return; cvs.forEach(c => c.score = analyse(c, $("job").value)); analysed = true; }
+
+const colorFor = s => s >= 75 ? "var(--ok)" : s >= 50 ? "var(--warn)" : "var(--bad)";
+const verdict = s => s >= 75 ? "Retenu" : s >= 50 ? "À l'étude" : "Écarté";
+
+// ================= Écran analyse =================
+let currentCv = null, animToken = 0, skipping = false;
+const sleep = ms => new Promise(r => setTimeout(r, skipping ? 0 : ms));
+function stopAnim() { animToken++; }
+function renderTabs() {
+  if (!cvs.find(c => c.id === currentCv)) currentCv = cvs[0] && cvs[0].id;
+  $("cvtabs").innerHTML = cvs.map(c => `<button data-id="${c.id}" class="${c.id === currentCv ? "on" : ""}">${esc(c.name)}</button>`).join("");
+  $("cvtabs").querySelectorAll("button").forEach(b => b.onclick = () => { currentCv = +b.dataset.id; renderTabs(); });
+  renderAnalysis();
+}
+// Surligne les mots-clés trouvés dans le texte (comparaison sans accents)
+function markText(text, hits, syns = []) {
+  let ns = "", map = [];
+  for (let i = 0; i < text.length; i++) { const n = norm(text[i]); for (const ch of n) { ns += ch; map.push(i); } }
+  const ranges = [];
+  const find = (k, tag) => { k = norm(k); let at = ns.indexOf(k); while (at >= 0) { ranges.push([map[at], map[at + k.length - 1] + 1, tag]); at = ns.indexOf(k, at + k.length); } };
+  hits.forEach((k, ki) => find(k, `data-k="${ki}"`));
+  syns.forEach(([k, via], si) => find(via, `class="syn" data-s="${si}"`));
+  ranges.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+  let out = "", pos = 0;
+  for (const [a, b, ki] of ranges) { if (a < pos) continue; out += esc(text.slice(pos, a)) + `<mark ${ki}>${esc(text.slice(a, b))}</mark>`; pos = b; }
+  return out + esc(text.slice(pos));
+}
+async function renderAnalysis() {
+  const cv = cvs.find(c => c.id === currentCv); if (!cv) return;
+  const token = ++animToken; skipping = false;
+  const alive = () => token === animToken;
+  const r = cv.score, col = colorFor(r.total);
+  const lines = markText(cv.text || "", r.hit, r.syn).split("\n");
+  $("analysis").innerHTML = `
+    <div class="animbar"><button class="ghost" id="skip">Passer ⏭</button><button class="ghost" id="replay">↻ Rejouer</button><span class="phase" id="phase"></span></div>
+    <div class="three">
+    <div><div class="colhead">Ce que voit le recruteur</div><div class="pdfview" id="pdfview"><span class="hint">Chargement…</span></div>
+      <div class="legend hide" id="legend"><span><span class="sw" style="background:rgba(214,69,69,.55)"></span>Zone imprimée que l'ATS ne lit pas</span><label><input type="checkbox" id="ovToggle" checked> afficher</label></div></div>
+    <div><div class="colhead">Ce que lit l'ATS (${r.words} mots)</div><div class="atsview" id="atsview"><div class="scan"></div>${cv.text ? lines.map(l => `<div class="ln">${l || "&nbsp;"}</div>`).join("") : '<div class="ln on empty">[ aucun texte détecté ]</div>'}</div></div>
+    <div><div class="colhead">Conclusion de l'ATS</div><div class="card">
+      <div class="row" style="gap:16px"><div class="gauge" id="gauge"><span id="gnum">0</span></div>
+        <div><span class="stamp" id="stamp" style="color:${col}">${verdict(r.total)}</span><div class="hint" style="margin-top:8px">Score sur 100</div></div></div>
+      <div class="hint" style="margin-top:6px">Contrôles :</div>
+      <ul class="checks">${r.checks.map(([l, ok]) => `<li class="hide"><span>${l}</span><span class="r ${ok ? "y" : "n"}">${ok ? "trouvé ✓" : "introuvable ✕"}</span></li>`).join("")}</ul>
+      <div class="hint">Mots-clés de l'offre :</div>
+      <div id="kwtags">${r.hit.map((k, i) => `<span class="tag hit hide" data-hit="${i}">${esc(label(k))}</span>`).join("")}${r.syn.map(([k, via], i) => `<span class="tag syn hide" data-syn="${i}" title="Absent mot pour mot. Trouvé seulement via le synonyme « ${esc(via)} »">${esc(label(k))} ≈ ${esc(via)}</span>`).join("")}${r.miss.map(k => `<span class="tag miss hide">${esc(label(k))}</span>`).join("")}</div>
+      ${r.syn.length ? `<div class="hint hide" id="synlegend" style="margin-top:4px"><span class="tag syn">orange</span> = l'ATS basique ne le voit pas, le mot est écrit autrement dans le CV</div>` : ""}
+      <div id="details" class="hide">
+        <div class="dual">ATS basique (mot exact) : <b>${r.total}</b> · ATS bien réglé (synonymes acceptés) : <b style="color:${colorFor(r.tuned)}">${r.tuned}</b>${r.tuned > r.total ? ` <span class="hint">(+${r.tuned - r.total} points perdus pour un mot écrit autrement)</span>` : ""}</div>
+        <div class="parts">${Object.entries(r.parts).map(([k, [p, m]]) => `<div class="part"><span>${k}</span><div class="track"><div class="fill" style="width:${p / m * 100}%;background:${colorFor(p / m * 100)}"></div></div><span>${p}/${m}</span></div>`).join("")}</div>
+        <div id="zoneAlert"></div>
+        ${r.alerts.map(([l, t]) => `<div class="alert ${l}">${t}</div>`).join("")}
+      </div>
+    </div></div></div>`;
+  $("skip").onclick = () => { skipping = true; };
+  $("replay").onclick = () => renderAnalysis();
+  $("ovToggle").onchange = e => $("pdfview").classList.toggle("showov", e.target.checked);
+  const renderP = renderPdf(cv, alive);
+  const phase = t => alive() && ($("phase").innerHTML = t);
+
+  // 1. Lecture ligne par ligne
+  phase("<b>1/4</b> Lecture du fichier…");
+  const lns = [...document.querySelectorAll("#atsview .ln")], view = $("atsview");
+  const per = Math.max(15, Math.min(90, 2600 / Math.max(1, lns.length)));
+  for (const ln of lns) { if (!alive()) return; ln.classList.add("on"); if (!skipping && ln.offsetTop > view.scrollTop + view.clientHeight - 30) view.scrollTop = ln.offsetTop - view.clientHeight + 60; await sleep(per); }
+  view.scrollTop = 0;
+  // 2. Recherche des mots-clés
+  phase("<b>2/4</b> Recherche des mots-clés de l'offre…");
+  const tags = [...document.querySelectorAll("#kwtags .tag")];
+  for (const t of tags) {
+    if (!alive()) return;
+    t.classList.add("show");
+    if (t.dataset.hit !== undefined) document.querySelectorAll(`#atsview mark[data-k="${t.dataset.hit}"]`).forEach(m => m.classList.add("lit"));
+    if (t.dataset.syn !== undefined) document.querySelectorAll(`#atsview mark[data-s="${t.dataset.syn}"]`).forEach(m => m.classList.add("lit"));
+    await sleep(160);
+  }
+  if ($("synlegend")) $("synlegend").classList.add("show");
+  // 3. Contrôles
+  phase("<b>3/4</b> Contrôle des coordonnées et des rubriques…");
+  for (const li of document.querySelectorAll(".checks li")) { if (!alive()) return; li.classList.add("show"); await sleep(220); }
+  await renderP; if (!alive()) return;
+  $("pdfview").classList.add("showov"); $("legend").classList.add("show");
+  // 4. Verdict
+  phase("<b>4/4</b> Calcul du score…");
+  await new Promise(res => { let n = 0; const tick = () => { if (!alive()) return res(); n = skipping ? r.total : Math.min(r.total, n + 1); $("gnum").textContent = n; $("gauge").style.background = `conic-gradient(${col} ${n * 3.6}deg,var(--track) 0)`; n < r.total ? requestAnimationFrame(tick) : res(); }; tick(); });
+  if (!alive()) return;
+  $("stamp").classList.add("on"); $("details").classList.add("show");
+  phase("Analyse terminée.");
+}
+// Rendu du PDF + calque des zones imprimées sans texte lisible
+async function renderPdf(cv, alive) {
+  const view = $("pdfview");
+  if (!cv.data) { view.innerHTML = '<span class="hint">Aperçu indisponible</span>'; return; }
+  try {
+    const pdf = await pdfjsLib.getDocument({data: cv.data.slice(), standardFontDataUrl: "lib/standard_fonts/"}).promise;
+    if (!alive()) return;
+    view.innerHTML = "";
+    let inkTotal = 0, inkUnread = 0;
+    for (let p = 1; p <= Math.min(pdf.numPages, 3); p++) {
+      const page = await pdf.getPage(p), vp = page.getViewport({scale: 1.4});
+      const wrap = document.createElement("div"); wrap.className = "pagewrap";
+      const cnv = document.createElement("canvas"); cnv.width = Math.floor(vp.width); cnv.height = Math.floor(vp.height);
+      const ov = document.createElement("canvas"); ov.className = "ov"; ov.width = Math.floor(vp.width); ov.height = Math.floor(vp.height);
+      wrap.append(cnv, ov); view.appendChild(wrap);
+      await page.render({canvasContext: cnv.getContext("2d"), viewport: vp}).promise;
+      // boîtes du texte réellement extrait
+      const tc = await page.getTextContent(), boxes = [];
+      for (const it of tc.items) {
+        if (!it.str || !it.str.trim()) continue;
+        const t = pdfjsLib.Util.transform(vp.transform, it.transform);
+        const h = Math.hypot(t[2], t[3]) || 10, w = (it.width || 0) * vp.scale;
+        boxes.push([t[4] - 2, t[5] - h - 2, w + 4, h * 1.35 + 4]);
+      }
+      const CW = cnv.width, CH = cnv.height;
+      const tmask = document.createElement("canvas"); tmask.width = CW; tmask.height = CH;
+      const mctx = tmask.getContext("2d"); mctx.fillStyle = "#000"; boxes.forEach(b => mctx.fillRect(...b));
+      const md = mctx.getImageData(0, 0, CW, CH).data;
+      const px = cnv.getContext("2d").getImageData(0, 0, CW, CH).data;
+      const octx = ov.getContext("2d"), G = 8, W = CW;
+      octx.fillStyle = "rgba(214,69,69,.55)";
+      for (let y = 0; y < CH - G; y += G) for (let x = 0; x < W - G; x += G) {
+        let mn = 255, mx = 0, inText = 0;
+        for (let yy = y; yy < y + G; yy += 2) for (let xx = x; xx < x + G; xx += 2) {
+          const i = (yy * W + xx) * 4, l = px[i] * .3 + px[i + 1] * .59 + px[i + 2] * .11;
+          if (l < mn) mn = l; if (l > mx) mx = l; if (md[i + 3]) inText++;
+        }
+        if (mx - mn > 40) { inkTotal++; if (!inText) { inkUnread++; octx.fillRect(x, y, G, G); } }
+      }
+    }
+    const pct = inkTotal ? Math.round(inkUnread / inkTotal * 100) : 0;
+    cv.unreadPct = pct;
+    const za = $("zoneAlert");
+    if (za && alive()) za.innerHTML = `<div class="alert ${pct > 40 ? "bad" : pct > 15 ? "warn" : "ok"}"><b>${pct} %</b> de la surface imprimée du CV n'est pas lue par l'ATS (images, logos, pictos, texte transformé en dessin).</div>`;
+  } catch (e) { view.innerHTML = '<span class="hint">Aperçu indisponible</span>'; }
+}
+
+// ================= Écran classement =================
+let rankMode = "basic";
+document.querySelectorAll(".rankmode button").forEach(b => b.onclick = () => { rankMode = b.dataset.mode; document.querySelectorAll(".rankmode button").forEach(x => x.classList.toggle("on", x === b)); renderRank(); });
+async function renderRank() {
+  const token = ++animToken;
+  const cut = +$("cutoff").value; $("cutv").textContent = cut;
+  const sc = c => rankMode === "tuned" ? c.score.tuned : c.score.total;
+  const sorted = [...cvs].sort((a, b) => sc(b) - sc(a));
+  let html = "", cutShown = false;
+  sorted.forEach((c, i) => {
+    if (!cutShown && sc(c) < cut) { html += `<div class="cut">Seuil ${cut} : écartés automatiquement</div>`; cutShown = true; }
+    const t = sc(c);
+    html += `<div class="rk"><span class="pos">#${i + 1}</span><div><div class="nm">${esc(c.name)}</div><div class="track"><div class="fill" style="width:${t}%;background:${colorFor(t)}"></div></div></div><span class="big" style="color:${colorFor(t)}">${t}</span><span class="hint">${t >= cut ? "Présenté au recruteur" : "Jamais lu"}</span></div>`;
+  });
+  $("rank").innerHTML = html;
+  for (const el of $("rank").querySelectorAll(".rk")) { if (token !== animToken) return; await new Promise(r => setTimeout(r, 350)); el.classList.add("on"); }
+}
+$("cutoff").oninput = () => { $("cutv").textContent = $("cutoff").value; renderRank().then(() => $("rank").querySelectorAll(".rk").forEach(e => e.classList.add("on"))); };
+$("replayRank").onclick = () => renderRank();
+
+// ================= Écran révélation =================
+function tool(cv) {
+  const m = cv.meta || {}, all = (m.producer + " " + m.creator + " " + m.xmp);
+  if (/canva/i.test(all)) return {label: "Canva", canva: true};
+  const raw = (m.producer || m.creator || "").trim();
+  return {label: raw || "Inconnu (non indiqué dans le fichier)", canva: false};
+}
+function renderCmp() {
+  $("cmp").innerHTML = cvs.map(c => {
+    const t = tool(c), p = cvs.find(x => x.id === c.pair);
+    const gap = p ? c.score.total - p.score.total : null;
+    return `<tr>
+      <td><b>${esc(c.name)}</b></td>
+      <td><span class="big" style="color:${colorFor(c.score.total)}">${c.score.total}</span> <span class="hint">${verdict(c.score.total)}</span></td>
+      <td>${c.revealed ? `<span class="producer ${t.canva ? "canva" : ""}">${esc(t.label)}</span>` : `<button class="ghost reveal" data-rev="${c.id}">Révéler</button>`}</td>
+      <td><select data-pair="${c.id}"><option value="">—</option>${cvs.filter(x => x.id !== c.id).map(x => `<option value="${x.id}" ${x.id === c.pair ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></td>
+      <td>${gap === null ? "" : gap > 0 ? `<span class="gap">+${gap} pts</span>` : `<span class="hint">${gap} pts</span>`}</td></tr>`;
+  }).join("");
+  $("cmp").querySelectorAll("[data-rev]").forEach(b => b.onclick = () => { cvs.find(c => c.id == b.dataset.rev).revealed = true; renderCmp(); });
+  $("cmp").querySelectorAll("[data-pair]").forEach(s => s.onchange = () => {
+    const a = cvs.find(c => c.id == s.dataset.pair), old = cvs.find(c => c.id === a.pair);
+    if (old) old.pair = null;
+    a.pair = s.value ? +s.value : null;
+    const b = cvs.find(c => c.id === a.pair); if (b) { const bOld = cvs.find(c => c.id === b.pair); if (bOld && bOld !== a) bOld.pair = null; b.pair = a.id; }
+    renderCmp();
+  });
+}
+$("revealAll").onclick = () => { cvs.forEach(c => c.revealed = true); renderCmp(); };
+
+// Mode présentation
+$("present").onclick = async () => {
+  const on = !document.body.classList.contains("present");
+  document.body.classList.toggle("present", on);
+  try { if (on && !document.fullscreenElement) await document.documentElement.requestFullscreen(); else if (!on && document.fullscreenElement) await document.exitFullscreen(); } catch (e) {}
+};
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) document.body.classList.remove("present"); });
+// Thème clair / sombre
+(function(){const root=document.documentElement;let t=null;try{t=localStorage.getItem("ats-theme")}catch(e){}
+if(t)root.dataset.theme=t;
+$("theme").onclick=()=>{const dark=root.dataset.theme?root.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;root.dataset.theme=dark?"light":"dark";try{localStorage.setItem("ats-theme",root.dataset.theme)}catch(e){}};})();
+go(0);
+</script>
+</body>
+</html>
